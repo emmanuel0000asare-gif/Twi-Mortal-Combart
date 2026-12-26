@@ -1,0 +1,18 @@
+name: twi_mortal_combart
+description: Twi Mortal Combart fighting game
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/fighters/
+    - assets/arenas/
+    - assets/music/
