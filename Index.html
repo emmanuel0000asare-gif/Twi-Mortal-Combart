@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html><head><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Twi Mortal Combat</title>
+<style>
+body{margin:0;background:#111;color:#fff;font-family:Arial;text-align:center}
+h1{color:gold;margin:10px}
+#grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;padding:10px}
+.card{background:#222;border:2px solid gold;border-radius:12px;padding:8px}
+.card img{width:100%;height:220px;object-fit:cover;border-radius:8px}
+button{background:gold;border:0;padding:14px;margin:5px;border-radius:10px;font-weight:bold;font-size:16px}
+#fight{display:none;padding:10px}
+.vs{display:flex;gap:8px}
+.fighter{flex:1}
+.fighter img{width:100%;height:300px;object-fit:cover;border-radius:12px}
+.bar{height:18px;background:#444;border-radius:10px;overflow:hidden}
+.hp{height:100%;background:#2ecc71;width:100%}
+.hit{animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+</style></head><body>
+<h1>🥊 TWI MORTAL COMBAT 👑</h1>
+<div id="select"><h3>Choose Your Fighter</h3><div id="grid">Loading fighters...</div></div>
+
+<div id="fight">
+<div class="vs">
+<div class="fighter"><h3 id="pName"></h3><div class="bar"><div id="pHp" class="hp"></div></div><img id="pImg"></div>
+<div class="fighter"><h3 id="eName"></h3><div class="bar"><div id="eHp" class="hp"></div></div><img id="eImg"></div>
+</div>
+<p id="msg">FIGHT!</p>
+<button onclick="attack(10,'Punch 👊')">Punch</button>
+<button onclick="attack(16,'Kick 🦵')">Kick</button>
+<button onclick="attack(25,'Special 🔥')">Special</button>
+<button onclick="attack(0,'Block 🛡️')">Block</button>
+<br><button onclick="location.reload()">Change Fighter</button>
+</div>
+
+<script>
+const fighters=[
+["Kwame","8845ce2a"],["Kofi","36a37ffe"],["Yaw","f237bbc1"],
+["Akosua Serwaa","a42b9282"],["Kwaku Ananse","0aea0b0a"],
+["Ama Serwaa","6fd2c68b"],["Kojo Frimpong","2f96c7a5"],
+["Efua Asante","ff816538"],["Nana Kwame","0f02d991"],
+["Nana Hemaa Afia 👑","f6592f5a"]];
+let files={},player,enemy,pHP=100,eHP=100,blocking=false;
+
+fetch("https://api.github.com/repos/emmanuel0000asare-gif/Twi-Mortal-Combart/contents/assets/fighters")
+.then(r=>r.json()).then(data=>{
+ data.forEach(f=>files[f.name]=f.download_url);
+ grid.innerHTML="";
+ fighters.forEach((f,i)=>{
+  let file=Object.keys(files).find(n=>n.startsWith(f[1]));
+  let img=file?files[file]:"";
+  f.push(img);
+  grid.innerHTML+=`<div class="card" onclick="start(${i})"><img src="${img}"><h3>${f[0]}</h3></div>`;
+ });
+});
+
+function start(i){
+ player=fighters[i];
+ let others=fighters.filter((_,x)=>x!=i);
+ enemy=others[Math.floor(Math.random()*others.length)];
+ select.style.display="none";fight.style.display="block";
+ pName.textContent=player[0];eName.textContent=enemy[0];
+ pImg.src=player[2];eImg.src=enemy[2];
+}
+function attack(dmg,name){
+ if(pHP<=0||eHP<=0)return;
+ blocking=dmg==0;
+ if(dmg){eHP-=dmg+Math.floor(Math.random()*8);eImg.classList.add("hit");}
+ msg.textContent=player[0]+" used "+name+"!";
+ update();setTimeout(()=>eImg.classList.remove("hit"),300);
+ if(eHP<=0){msg.textContent="🏆 "+player[0]+" WINS!";return;}
+ setTimeout(()=>{
+  let d=blocking?2:8+Math.floor(Math.random()*14);
+  pHP-=d;pImg.classList.add("hit");
+  msg.textContent=enemy[0]+" hits back -"+d+"!";
+  update();setTimeout(()=>pImg.classList.remove("hit"),300);
+  if(pHP<=0)msg.textContent="💀 "+enemy[0]+" WINS! Try again";
+ },700);
+}
+function update(){
+ pHp.style.width=Math.max(pHP,0)+"%";
+ eHp.style.width=Math.max(eHP,0)+"%";
+}
+</script></body></html>
